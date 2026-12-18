@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certis site inspection</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#00594f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="description" content="A mobile site-inspection tool for amusement play areas. The inspector picks a play area, marks each checklist item as compliant, non-compliant or not applicable, records measurements, adds findings with priority and target date, and attaches photos. Everything is saved on the device so it works without internet, and can be exported or sent when back online. Looks like a clean field-data app with large buttons.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#111615);--card:light-dark(#fff,#1b2220);--ink:light-dark(#14201d,#e8efec);--mut:light-dark(#5b6b66,#9fb1ab);--line:light-dark(#d6dfdb,#2c3835);--pri:#00594f;--pri2:light-dark(#e1f0ec,#16302b);--ok:#1e7d3a;--nc:#c0352b;--na:#6b7280;--warn:#b26a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+input,select,textarea{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:64px;resize:vertical}
+label{font-size:14px;color:var(--mut);display:block;margin:8px 0 4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1;line-height:1.2}
+header button{background:transparent;color:#fff;border-color:#ffffff66;min-height:40px;padding:6px 12px}
+#net{font-size:13px;padding:4px 10px;border-radius:20px;background:#ffffff22;white-space:nowrap}
+main{max-width:860px;margin:0 auto;padding:14px 14px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 12px}
+.area{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin:0 0 10px;border-radius:14px}
+.area b{display:block;font-size:17px}
+.area small{color:var(--mut)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--pri)}
+.num{font-weight:700;font-size:20px;width:36px;flex:none;color:var(--pri)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;position:sticky;top:60px;background:var(--bg);padding:6px 0;z-index:4}
+.tabs button{flex:none}
+.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+h2{font-size:22px;margin:4px 0 2px;line-height:1.15}
+h3{font-size:16px;margin:0 0 4px}
+.ref{font-size:13px;color:var(--mut);margin:2px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{font-weight:600}
+.seg button.on[data-v=C]{background:var(--ok);color:#fff;border-color:var(--ok)}
+.seg button.on[data-v=NC]{background:var(--nc);color:#fff;border-color:var(--nc)}
+.seg button.on[data-v=NA]{background:var(--na);color:#fff;border-color:var(--na)}
+.item.C{border-left:6px solid var(--ok)}.item.NC{border-left:6px solid var(--nc)}.item.NA{border-left:6px solid var(--na)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs figure{margin:0;position:relative}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.thumbs button{position:absolute;top:-8px;right:-8px;min-height:28px;width:28px;padding:0;border-radius:50%;background:var(--nc);color:#fff;border:0;font-size:14px}
+.photo{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--pri);color:var(--pri);border-radius:10px;padding:8px 12px;min-height:44px;font-weight:600;cursor:pointer}
+.photo{position:relative;overflow:hidden}
+.photo input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;padding:0;border:0}
+.cnt{font-size:13px;color:var(--mut)}
+.pri{display:inline-block;font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px;color:#fff}
+.P1{background:#9b1c1c}.P2{background:var(--nc)}.P3{background:var(--warn)}.P4{background:#2f6690}
+.main{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:600}
+.danger{color:var(--nc);border-color:var(--nc)}
+.muted{color:var(--mut);font-size:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14201d;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+#toast.show{opacity:1}
+dialog{border:0;border-radius:14px;padding:18px;max-width:420px;width:92vw;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.big img{max-width:100%;border-radius:10px}
+.note{background:var(--pri2);border-radius:10px;padding:10px 12px;font-size:14px}
+</style>
+<header>
+  <h1 id="ttl">Certis site inspection</h1>
+  <span id="net">Offline ready</span>
+  <button id="homeBtn" hidden>Areas</button>
+</header>
+<main id="app"><p>Loading…</p></main>
+<div id="toast"></div>
+<dialog id="dlg"><div id="dlgBody"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button id="dlgNo">Cancel</button><button id="dlgYes" class="main">OK</button></div></dialog>
+
+<script>
+{
+/* ---------- Job data: loaded from a job file, kept on this device ---------- */
+let JOB=null,COMMON=[],AREAS=[];
+function useJob(j){JOB=j;COMMON=j.common||[];AREAS=j.areas||[]}
+
+/* ---------- Storage: IndexedDB, works offline ---------- */
+let idb=null;
+const openDB=()=>new Promise(res=>{try{const r=indexedDB.open("certis-site",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("kv");d.createObjectStore("photos")};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+const tx=(s,m,f)=>new Promise((res,rej)=>{if(!idb)return res(null);try{const t=idb.transaction(s,m);const st=t.objectStore(s);const r=f(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}catch(e){rej(e)}});
+const put=(s,k,v)=>tx(s,"readwrite",st=>st.put(v,k));
+const get=(s,k)=>tx(s,"readonly",st=>st.get(k));
+const del=(s,k)=>tx(s,"readwrite",st=>st.delete(k));
+const allKeys=s=>tx(s,"readonly",st=>st.getAllKeys());
+
+const blank=()=>({dev:"Tablet",devId:"d_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),job:Object.assign({client:"",loc:"",date:"",eng:"",jobno:"",start:""},JOB?JOB.job:{}),jobKey:JOB?JOB.jobKey:"",areas:{},seq:0,updated:0,synced:0});
+let S=blank();
+const A=id=>(S.areas[id]=S.areas[id]||{items:{},meas:{},finds:[],info:{}});
+let saveT=null;
+function save(){S.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(async()=>{try{await put("kv","state",S)}catch(e){}try{localStorage.setItem("certis-site-state",JSON.stringify(S))}catch(e){}stat()},250)}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2200)};
+const ask=(html,yes="OK")=>new Promise(res=>{$("#dlgBody").innerHTML=html;$("#dlgYes").textContent=yes;const d=$("#dlg");d.showModal();$("#dlgYes").onclick=()=>{d.close();res(true)};$("#dlgNo").onclick=()=>{d.close();res(false)}});
+const fmt=iso=>{if(!iso)return"";const[y,m,d]=iso.split("-");return d+"."+m+"."+y};
+const addDays=(iso,n)=>{const[y,m,d]=iso.split("-").map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
+const target=p=>p==="P1"?fmt(addDays(S.job.date,60)):p==="P2"?fmt(addDays(S.job.date,30)):"Not applicable";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const urls={};
+async function thumb(id){if(urls[id])return urls[id];const p=await get("photos",id);if(!p)return"";return urls[id]=URL.createObjectURL(p.blob)}
+
+/* photo: shrink to 1600 px JPEG so storage lasts */
+async function addPhotos(files,owner){
+  const ids=[];
+  for(const f of files){
+    try{
+      const url=URL.createObjectURL(f);const img=new Image();
+      await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});
+      const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+      const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.78));
+      const id="ph_"+uid();
+      await put("photos",id,{blob,owner,ts:Date.now(),name:f.name||"photo.jpg"});
+      ids.push(id);
+    }catch(e){toast("Could not save one photo")}
+  }
+  return ids;
+}
+async function dropPhoto(id){await del("photos",id);if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}}
+
+/* ---------- views ---------- */
+let view={name:"home"};
+function go(v){view=v;render();scrollTo(0,0)}
+$("#homeBtn").onclick=()=>go({name:"home"});
+
+function progress(a){const st=A(a.id);const all=COMMON.length+a.items.length;const done=Object.values(st.items).filter(x=>x.v).length;return{all,done,nc:Object.values(st.items).filter(x=>x.v==="NC").length,f:st.finds.length}}
+
+function render(){
+  if(!JOB)return noJob();
+  $("#homeBtn").hidden=view.name==="home";
+  if(view.name==="home")return home();
+  if(view.name==="area")return area();
+  if(view.name==="export")return exp();
+}
+
+function home(){
+  $("#ttl").textContent="Certis site inspection";
+  const j=S.job;
+  $("#app").innerHTML=`
+  <div class="card">
+    <h2>${esc(JOB.title||"Inspection")}</h2>
+    <p class="muted" style="margin:0">${esc(JOB.subtitle||"")}. Everything saves on this device while you work, with or without internet. Use the tablet for ticks and the phone for photos and measurements: pick the same area and item on both. Set "This device" below on each.</p>
+    <div class="grid2">
+      <div><label for="j_date">Inspection date</label><input id="j_date" type="date" value="${esc(j.date)}"></div>
+      <div><label for="j_eng">Engineer</label><input id="j_eng" value="${esc(j.eng)}"></div>
+      <div><label for="j_jobno">Job number</label><input id="j_jobno" placeholder="yy-nn" value="${esc(j.jobno)}"></div>
+      <div><label for="j_dev">This device</label><select id="j_dev">${["Tablet","Phone","Other"].map(x=>`<option ${S.dev===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div><label for="j_start">Time on site</label><input id="j_start" placeholder="e.g. 09:00 - 15:00" value="${esc(j.start)}"></div>
+    </div>
+  </div>
+  ${AREAS.map((a,i)=>{const p=progress(a);return`<button class="area card" data-a="${a.id}"><span class="num">${i+1}</span><span style="flex:1"><b>${esc(a.n)}</b><small>${A(a.id).info.repno?"New "+esc(A(a.id).info.repno)+" · ":""}Old report ${esc(a.old)} · ${p.done}/${p.all} checked · ${p.nc} non-compliant · ${p.f} findings</small><span class="bar"><i style="width:${Math.round(p.done/p.all*100)}%"></i></span></span></button>`}).join("")}
+  <div class="card row">
+    <button class="main" id="toExp" style="flex:1">Export / send results</button>
+  </div>
+  <div class="card"><h3>Job file</h3><p class="muted">Loaded: ${esc(JOB.title||"")} (${esc(JOB.jobKey||"")}). Load a different job only after its results are saved.</p><label class="photo">Load another job file<input type="file" accept=".json,application/json" id="jobIn2"></label></div>`;
+  $("#jobIn2").onchange=e=>loadJobFile(e.target.files[0],true);
+  for(const k of["date","eng","jobno","start"]){$("#j_"+k).oninput=e=>{S.job[k]=e.target.value;save()}}
+  $("#j_dev").onchange=e=>{S.dev=e.target.value;save()};
+  document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>go({name:"area",id:b.dataset.a,tab:"check"}));
+  $("#toExp").onclick=()=>go({name:"export"});
+}
+
+async function thumbsHTML(ids,owner){
+  let h=(ids&&ids.length)?`<span class="cnt" style="width:100%">${ids.length} photo(s)</span>`:"";for(const id of ids||[]){const u=await thumb(id);if(u)h+=`<figure><img src="${u}" alt="photo" data-big="${id}"><button aria-label="Delete photo" data-delph="${id}" data-owner="${esc(owner)}">✕</button></figure>`}return h;
+}
+
+async function area(){
+  const a=AREAS.find(x=>x.id===view.id);const st=A(a.id);const tab=view.tab||"check";
+  $("#ttl").textContent=a.n;
+  const tabs=[["check","Checklist"],["meas","Measurements"],["find","Findings ("+st.finds.length+")"],["info","Ride data"]];
+  let body="";
+  if(tab==="check"){
+    const list=[...a.items.map(x=>[...x,"Specific"]),...COMMON.map(x=>[...x,"General"])];
+    let last="";
+    for(const [id,t,ref,grp] of list){
+      const it=st.items[id]||{};
+      if(grp!==last){body+=`<h3 style="margin:14px 0 8px">${grp==="Specific"?"From the cross-check":"General play area checks"}</h3>`;last=grp}
+      body+=`<div class="card item ${it.v||""}" id="it_${id}">
+        <div style="font-weight:600">${esc(t)}</div><div class="ref">Reference: ${esc(ref)}</div>
+        <div class="seg">${["C","NC","NA"].map(v=>`<button data-set="${id}" data-v="${v}" class="${it.v===v?"on":""}">${v==="C"?"Compliant":v==="NC"?"Not compl.":"N/A"}</button>`).join("")}</div>
+        <label for="n_${id}">Note</label><textarea id="n_${id}" data-note="${id}" placeholder="What you saw">${esc(it.note)}</textarea>
+        <div class="row" style="margin-top:8px"><label class="photo">+ Take photo<input type="file" accept="image/*" capture="environment" data-ph="${id}"></label><label class="photo">+ Choose several<input type="file" accept="image/*" multiple data-ph="${id}"></label>
+        ${it.v==="NC"?`<button data-mkf="${id}">Make finding</button>`:""}</div>
+        <div class="thumbs">${await thumbsHTML(it.ph,"item:"+id)}</div></div>`;
+    }
+  }
+  if(tab==="meas"){
+    for(const [id,t,lim,unit] of a.meas){
+      const m=st.meas[id]||{};
+      body+=`<div class="card item ${m.r==="OK"?"C":m.r==="NOK"?"NC":m.r==="NM"?"NA":""}">
+        <div style="font-weight:600">${esc(t)}</div><div class="ref">Limit: ${esc(lim)}</div>
+        <label for="mv_${id}">Value${unit?" ("+esc(unit)+")":""} - several values: separate with ; </label><input id="mv_${id}" data-mv="${id}" value="${esc(m.val)}" inputmode="text">
+        <div class="seg" style="margin-top:8px">${[["OK","Within limit"],["NOK","Out of limit"],["NM","Not measured"]].map(([v,l])=>`<button data-mr="${id}" data-v="${v==="OK"?"C":v==="NOK"?"NC":"NA"}" data-r="${v}" class="${m.r===v?"on":""}">${l}</button>`).join("")}</div>
+        <label for="mn_${id}">Instrument / note</label><input id="mn_${id}" data-mn="${id}" value="${esc(m.note)}" placeholder="e.g. manometer IN24-2258">
+        <div class="row" style="margin-top:8px"><label class="photo">+ Take photo<input type="file" accept="image/*" capture="environment" data-mph="${id}"></label><label class="photo">+ Choose several<input type="file" accept="image/*" multiple data-mph="${id}"></label></div>
+        <div class="thumbs">${await thumbsHTML(m.ph,"meas:"+id)}</div></div>`;
+    }
+    body+=`<div class="card"><div style="font-weight:600">Other measurement</div><label for="mx">Free text</label><textarea id="mx" data-mx="1">${esc(st.measFree)}</textarea></div>`;
+  }
+  if(tab==="find"){
+    body+=`<button class="main" id="newF" style="width:100%;margin-bottom:12px">+ Add finding</button>`;
+    const order={P1:1,P2:2,P3:3,P4:4};
+    const fs=[...st.finds].sort((x,y)=>order[x.p]-order[y.p]||x.no-y.no);
+    if(!fs.length)body+=`<p class="muted">No findings yet.</p>`;
+    for(const f of fs){
+      const no=f.p+"-"+String(st.finds.filter(x=>x.p===f.p).sort((x,y)=>x.no-y.no).indexOf(f)+1).padStart(2,"0");
+      body+=`<div class="card"><div class="row"><span class="pri ${f.p}">${no}</span><b style="flex:1">${esc(f.title||"(no title)")}</b></div>
+      <div class="grid2">
+        <div><label for="fp_${f.id}">Priority</label><select id="fp_${f.id}" data-fp="${f.id}">${["P1","P2","P3","P4"].map(p=>`<option ${f.p===p?"selected":""}>${p}</option>`).join("")}</select></div>
+        <div><label>Target date</label><div style="padding:10px 0;font-weight:600">${esc(target(f.p))}</div></div>
+      </div>
+      <label for="ft_${f.id}">Title</label><input id="ft_${f.id}" data-ft="${f.id}" value="${esc(f.title)}">
+      <label for="fd_${f.id}">Requirement (what shall be done)</label><textarea id="fd_${f.id}" data-fd="${f.id}">${esc(f.desc)}</textarea>
+      <label for="fr_${f.id}">Reference (standard / manual page)</label><input id="fr_${f.id}" data-fr="${f.id}" value="${esc(f.ref)}">
+      <div class="row" style="margin-top:8px"><label class="photo">+ Take photo<input type="file" accept="image/*" capture="environment" data-fph="${f.id}"></label><label class="photo">+ Choose several<input type="file" accept="image/*" multiple data-fph="${f.id}"></label><button class="danger" data-fdel="${f.id}">Delete finding</button></div>
+      <div class="thumbs">${await thumbsHTML(f.ph,"find:"+f.id)}</div></div>`;
+    }
+    body+=`<p class="muted">P1 = critical, target +60 days. P2 = finding, +30 days. P3 = remark. P4 = recommendation. Numbers follow priority order.</p>`;
+  }
+  if(tab==="info"){
+    const i=st.info;
+    const f=[["repno","Report number (you set it)"],["serial","Serial number(s) on plate"],["year","Year of manufacture on plate"],["cap","Capacity / max users (label or signage)"],["height","Min height on signage"],["age","Age on signage"],["gen","General remarks"]];
+    body+=`<div class="card"><div class="ref">Manufacturer: ${esc(a.mf)}</div>${f.map(([k,l])=>`<label for="i_${k}">${l}</label>${k==="gen"?`<textarea id="i_${k}" data-info="${k}">${esc(i[k])}</textarea>`:`<input id="i_${k}" data-info="${k}" value="${esc(i[k])}">`}`).join("")}
+    <div class="row" style="margin-top:10px"><label class="photo">+ Take photo of plate / overview<input type="file" accept="image/*" capture="environment" data-iph="1"></label><label class="photo">+ Choose several<input type="file" accept="image/*" multiple data-iph="1"></label></div>
+    <div class="thumbs">${await thumbsHTML(i.ph,"info")}</div></div>`;
+  }
+  if(view.id!==a.id||(view.tab||"check")!==tab)return;
+  const y=scrollY;
+  $("#app").innerHTML=`<div class="tabs">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${l}</button>`).join("")}</div>${body}`;
+  scrollTo(0,y);
+  bindArea(a,st);
+}
+
+function bindArea(a,st){
+  const q=(s,f)=>document.querySelectorAll(s).forEach(f);
+  q("[data-tab]",b=>b.onclick=()=>go({name:"area",id:a.id,tab:b.dataset.tab}));
+  q("[data-set]",b=>b.onclick=()=>{const id=b.dataset.set;const it=st.items[id]=st.items[id]||{};it.v=it.v===b.dataset.v?"":b.dataset.v;it.t=Date.now();save();area()});
+  q("[data-note]",t=>t.oninput=()=>{const id=t.dataset.note;(st.items[id]=st.items[id]||{}).note=t.value;save()});
+  q("[data-ph]",inp=>inp.onchange=async()=>{const id=inp.dataset.ph;const ids=await addPhotos(inp.files,a.id+":item:"+id);const it=st.items[id]=st.items[id]||{};it.ph=[...(it.ph||[]),...ids];save();toast(ids.length+" photo(s) saved - tap Take photo again for more");area()});
+  q("[data-mkf]",b=>b.onclick=()=>{const id=b.dataset.mkf;const all=[...a.items,...COMMON];const src=all.find(x=>x[0]===id);const it=st.items[id]||{};newFinding(a,st,{title:src[1],desc:it.note||"",ref:src[2],ph:[...(it.ph||[])],from:id})});
+  q("[data-mv]",t=>t.oninput=()=>{const id=t.dataset.mv;(st.meas[id]=st.meas[id]||{}).val=t.value;save()});
+  q("[data-mn]",t=>t.oninput=()=>{const id=t.dataset.mn;(st.meas[id]=st.meas[id]||{}).note=t.value;save()});
+  q("[data-mr]",b=>b.onclick=()=>{const id=b.dataset.mr;const m=st.meas[id]=st.meas[id]||{};m.r=m.r===b.dataset.r?"":b.dataset.r;save();area()});
+  q("[data-mph]",inp=>inp.onchange=async()=>{const id=inp.dataset.mph;const ids=await addPhotos(inp.files,a.id+":meas:"+id);const m=st.meas[id]=st.meas[id]||{};m.ph=[...(m.ph||[]),...ids];save();area()});
+  q("[data-mx]",t=>t.oninput=()=>{st.measFree=t.value;save()});
+  const nf=$("#newF");if(nf)nf.onclick=()=>newFinding(a,st,{});
+  const F=id=>st.finds.find(x=>x.id===id);
+  q("[data-fp]",s=>s.onchange=()=>{F(s.dataset.fp).p=s.value;save();area()});
+  q("[data-ft]",t=>t.oninput=()=>{F(t.dataset.ft).title=t.value;save()});
+  q("[data-fd]",t=>t.oninput=()=>{F(t.dataset.fd).desc=t.value;save()});
+  q("[data-fr]",t=>t.oninput=()=>{F(t.dataset.fr).ref=t.value;save()});
+  q("[data-fph]",inp=>inp.onchange=async()=>{const f=F(inp.dataset.fph);const ids=await addPhotos(inp.files,a.id+":find:"+f.id);f.ph=[...(f.ph||[]),...ids];save();area()});
+  q("[data-fdel]",b=>b.onclick=async()=>{if(await ask("<h3>Delete this finding?</h3><p class='muted'>Its photos stay on the checklist item if they were taken there.</p>","Delete")){st.finds=st.finds.filter(x=>x.id!==b.dataset.fdel);save();area()}});
+  q("[data-info]",t=>t.oninput=()=>{st.info[t.dataset.info]=t.value;save()});
+  q("[data-iph]",inp=>inp.onchange=async()=>{const ids=await addPhotos(inp.files,a.id+":info");st.info.ph=[...(st.info.ph||[]),...ids];save();area()});
+  q("[data-big]",im=>im.onclick=async()=>{await ask(`<div class="big"><img src="${im.src}" alt="photo"></div>`,"Close")});
+  q("[data-delph]",b=>b.onclick=async()=>{
+    if(!await ask("<h3>Delete this photo?</h3><p class='muted'>It is removed from this device.</p>","Delete"))return;
+    const id=b.dataset.delph,[kind,key]=b.dataset.owner.split(":");
+    const strip=o=>{if(o&&o.ph)o.ph=o.ph.filter(x=>x!==id)};
+    if(kind==="item")strip(st.items[key]);if(kind==="meas")strip(st.meas[key]);if(kind==="find")strip(F(key));if(kind==="info")strip(st.info);
+    const used=JSON.stringify(S).includes(id);if(!used)await dropPhoto(id);
+    save();area();
+  });
+}
+
+function newFinding(a,st,pre){
+  const f={id:"f_"+uid(),p:"P2",title:pre.title||"",desc:pre.desc||"",ref:pre.ref||"",ph:pre.ph||[],from:pre.from||"",no:++S.seq,t:Date.now()};
+  st.finds.push(f);save();go({name:"area",id:a.id,tab:"find"});toast("Finding added - set the priority");
+}
+
+/* ---------- export / send ---------- */
+const b64=blob=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});
+function summaryText(){
+  let t=`${(JOB.title||"").toUpperCase()} - SITE NOTES ${fmt(S.job.date)} - ${S.job.eng}\n`;
+  for(const a of AREAS){const st=A(a.id);t+=`\n== ${a.n}${st.info.repno?" - "+st.info.repno:""} (old ${a.old})\n`;
+    for(const [id,tt] of [...a.items,...COMMON]){const it=st.items[id];if(it&&(it.v||it.note))t+=`- [${it.v||"-"}] ${tt}${it.note?" : "+it.note:""}${it.ph?.length?" ("+it.ph.length+" photo)":""}\n`}
+    for(const [id,tt,lim] of a.meas){const m=st.meas[id];if(m&&(m.val||m.r))t+=`- MEAS ${tt}: ${m.val||""} [${m.r||"-"}] limit ${lim}${m.note?" ; "+m.note:""}\n`}
+    if(st.measFree)t+=`- MEAS other: ${st.measFree}\n`;
+    for(const f of st.finds)t+=`- ${f.p} ${f.title} | ${f.desc} | target ${target(f.p)}\n`;
+    const i=st.info;for(const k of Object.keys(i))if(k!=="ph"&&i[k])t+=`- ${k}: ${i[k]}\n`;
+  }
+  return t;
+}
+async function fullPackage(){
+  const photos={};const keys=await allKeys("photos")||[];
+  for(const k of keys){const p=await get("photos",k);if(p)photos[k]={owner:p.owner,ts:p.ts,data:await b64(p.blob)}}
+  return{app:"certis-site",version:2,jobKey:JOB.jobKey,jobTitle:JOB.title,device:S.dev,exported:new Date().toString(),areasDef:AREAS.map(a=>({id:a.id,n:a.n,old:a.old,items:a.items,meas:a.meas})),common:COMMON,state:S,photos};
+}
+function fileName(){return`${(JOB.title||"Inspection").split(",")[0]} ${S.dev} site data ${fmt(S.job.date).replace(/\./g,"-")} ${new Date().toTimeString().slice(0,5).replace(":","")}.json`}
+
+async function exp(){
+  $("#ttl").textContent="Export / send";
+  const n=(await allKeys("photos")||[]).length;
+  $("#app").innerHTML=`
+  <div class="card"><h2>Results on this device</h2><p class="muted" style="margin:0">${n} photos saved. Last change ${S.updated?new Date(S.updated).toLocaleString():"-"}. Last shared ${S.synced?new Date(S.synced).toLocaleString():"never"}. Last saved to Downloads ${S.saved?new Date(S.saved).toLocaleString():"never"}.</p></div>
+  <div class="card"><h3>1. Share results (needs internet)</h3><p class="muted">Makes one file with everything from this device, photos included, and opens Android's share menu. Choose <b>OneDrive</b> and save it in the job folder, or send it by WhatsApp or email. Then tell Claude it is there.</p><button class="main" id="share" style="width:100%">Share results file</button><div id="syncMsg" class="muted" style="margin-top:8px"></div></div>
+  <div class="card"><h3>2. Save results file on this device</h3><p class="muted">Same file, saved to the Downloads folder. Works without internet. Do this at the end of each area as a backup.</p><button id="dl" style="width:100%">Save to Downloads</button></div>
+  <div class="card"><h3>3. Copy site notes as text</h3><p class="muted">Short text of all ticks, values and findings, to paste into an email or message.</p><button id="cp" style="width:100%">Copy text</button><textarea id="sumT" style="min-height:160px;margin-top:8px" readonly></textarea></div>
+  <div class="card"><h3>Start a new inspection</h3><p class="muted">Clears all results on this device (the job file stays). Share or save the results file first.</p><button class="danger" id="wipe" style="width:100%">Clear all data</button></div>`;
+  $("#sumT").value=summaryText();
+  $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText($("#sumT").value);toast("Copied")}catch(e){$("#sumT").select();toast("Select and copy the text")}};
+  $("#dl").onclick=async()=>{
+    toast("Preparing file…");const pkg=JSON.stringify(await fullPackage());
+    let done=false;
+    {try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([pkg],{type:"application/json"}));a.download=fileName();document.body.appendChild(a);a.click();a.remove();done=true}catch(e){}}
+    if(done){S.saved=Date.now();save()}toast(done?"Saved to Downloads":"Could not save the file here");
+  };
+  $("#share").onclick=async()=>{
+    const msg=$("#syncMsg");msg.textContent="Preparing file…";
+    try{const pkg=JSON.stringify(await fullPackage());const file=new File([pkg],fileName(),{type:"application/json"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fileName()});S.synced=Date.now();save();msg.textContent="Shared. Tell Claude where you saved it."}
+      else{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=fileName();document.body.appendChild(a);a.click();a.remove();msg.textContent="Sharing not supported here - file saved to Downloads instead."}
+    }catch(e){msg.textContent=e&&e.name==="AbortError"?"Sharing cancelled.":"Could not share: "+(e?.message||"error")+". Use Save to Downloads."}
+  };
+  $("#wipe").onclick=async()=>{if(!await ask("<h3>Clear all inspection data?</h3><p class='muted'>All ticks, values, findings and photos on this device are deleted. This cannot be undone.</p>","Clear all"))return;
+    for(const k of await allKeys("photos")||[])await del("photos",k);S=blank();save();go({name:"home"});toast("Cleared")};
+}
+
+let syncing=false;
+
+/* ---------- online / offline badge ---------- */
+function stat(){const n=$("#net");n.textContent=(navigator.onLine?"Online":"Offline")+" · saved on device";}
+addEventListener("online",stat);addEventListener("offline",stat);
+
+/* ---------- job file ---------- */
+async function loadJobFile(f,replace){
+  if(!f)return;
+  try{const j=JSON.parse(await f.text());
+    if(j.format!=="certis-job"||!Array.isArray(j.areas))throw new Error("This is not a Certis job file");
+    if(replace&&!await ask(`<h3>Load ${esc(j.title)}?</h3><p class='muted'>The current results stay on this device only if this is the same job. For a different job, share or save the current results first, then use Clear all data.</p>`,"Load"))return;
+    await put("kv","job",j);useJob(j);
+    if(S.jobKey&&S.jobKey!==j.jobKey&&Object.keys(S.areas).length)toast("Different job loaded - old results are still on this device");
+    if(!S.jobKey||S.jobKey!==j.jobKey){const old=S;S=blank();S.dev=old.dev;S.devId=old.devId;if(old.jobKey===j.jobKey)S.areas=old.areas}
+    save();go({name:"home"});toast("Job loaded: "+j.title);
+  }catch(e){toast("Could not load: "+(e.message||"bad file"))}
+}
+function noJob(){
+  $("#ttl").textContent="Certis site inspection";
+  $("#app").innerHTML=`<div class="card"><h2>Load the job file</h2><p class="muted">Load the job file once on this device. It holds the play areas and checklist items for the inspection. You get it from your OneDrive folder (App folder) or by WhatsApp or email. After this the app works without internet.</p>
+  <label class="photo" style="width:100%;justify-content:center">Choose job file<input type="file" accept=".json,application/json" id="jobIn"></label></div>`;
+  $("#jobIn").onchange=e=>loadJobFile(e.target.files[0],false);
+}
+
+/* ---------- start ---------- */
+(async()=>{
+  if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
+  idb=await openDB();
+  let jb=null;try{jb=await get("kv","job")}catch(e){}
+  if(jb)useJob(jb);
+  let s=null;try{s=await get("kv","state")}catch(e){}
+  if(!s){try{s=JSON.parse(localStorage.getItem("certis-site-state")||"null")}catch(e){}}
+  if(s&&s.areas){S=Object.assign(blank(),s);S.job=Object.assign(blank().job,s.job)}
+  if(!idb)toast("Storage limited in this browser - save backups often");
+  try{navigator.storage?.persist?.()}catch(e){}
+  stat();if(!JOB)noJob();else render();
+})();
+}
+</script>
+</body>
+</html>
