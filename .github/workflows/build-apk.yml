@@ -1,0 +1,66 @@
+name: Build Android app (APK)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Collect the app files
+        run: |
+          mkdir -p www
+          cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png native.js www/
+          sed -i 's#</head>#<script src="native.js"></script></head>#' www/index.html
+
+      - name: Install Capacitor
+        run: npm install
+
+      - name: Create the Android project
+        run: |
+          npx cap add android
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />#' android/app/src/main/AndroidManifest.xml
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+
+      - name: App icon
+        continue-on-error: true
+        run: |
+          mkdir -p assets
+          cp icon-512.png assets/icon-only.png
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#ffffff'
+
+      - name: Copy the app into Android
+        run: npx cap sync android
+
+      - name: Build the APK
+        run: |
+          mkdir -p ~/.android
+          base64 -d android-key/certis-app.keystore.b64 > ~/.android/debug.keystore
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Certis-Inspection.apk
+
+      - name: Publish the APK for download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Certis Inspection app - build ${{ github.run_number }}
+          make_latest: true
+          files: Certis-Inspection.apk
