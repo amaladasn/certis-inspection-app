@@ -1,0 +1,6 @@
+{
+  "appId": "com.certisglobal.inspection",
+  "appName": "Certis Inspection",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
